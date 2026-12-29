@@ -38,7 +38,7 @@ export default function ProductSlider({ products = [] }) {
           type="button"
           onClick={() => scrollByStep(-1)}
           aria-label="Previous products"
-          className="absolute -left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg transition hover:bg-slate-50 sm:flex lg:-left-4"
+          className="absolute left-1.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-lg backdrop-blur-sm transition hover:bg-slate-50 sm:-left-3 sm:h-10 sm:w-10 lg:-left-4"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -50,7 +50,7 @@ export default function ProductSlider({ products = [] }) {
           type="button"
           onClick={() => scrollByStep(1)}
           aria-label="Next products"
-          className="absolute -right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg transition hover:bg-slate-50 sm:flex lg:-right-4"
+          className="absolute right-1.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-lg backdrop-blur-sm transition hover:bg-slate-50 sm:-right-3 sm:h-10 sm:w-10 lg:-right-4"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -65,7 +65,7 @@ export default function ProductSlider({ products = [] }) {
         {products.map((product) => (
           <div
             key={product.id}
-            className="w-[82%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]"
+            className="w-full shrink-0 snap-center sm:w-[calc(50%-10px)] sm:snap-start lg:w-[calc(25%-15px)]"
           >
             <ProductCard product={product} />
           </div>

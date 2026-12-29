@@ -98,6 +98,25 @@ export default function CheckoutPage() {
     const orderId = placedOrder.id || placedOrder._id || '';
     const orderItemsList = Array.isArray(placedOrder.items) ? placedOrder.items : [];
     const orderItemCount = orderItemsList.reduce((s, i) => s + Number(i.quantity || 1), 0);
+    const itemsSubtotal = orderItemsList.reduce(
+      (s, i) => s + Number(i.price || 0) * Number(i.quantity || 1),
+      0
+    );
+    const orderSubtotal = Number.isFinite(Number(placedOrder.subtotal))
+      ? Number(placedOrder.subtotal)
+      : itemsSubtotal;
+    const orderDiscount = Number.isFinite(
+      Number(placedOrder.discount ?? placedOrder.discountAmount)
+    )
+      ? Number(placedOrder.discount ?? placedOrder.discountAmount)
+      : 0;
+    const rawShipping =
+      placedOrder.shippingFee ?? placedOrder.shipping ?? placedOrder.deliveryCharge;
+    const orderShipping = Number.isFinite(Number(rawShipping))
+      ? Number(rawShipping)
+      : orderSubtotal >= 5000 || orderSubtotal === 0
+      ? 0
+      : 299;
     const rawTotal =
       placedOrder.total ??
       placedOrder.totalAmount ??
@@ -105,7 +124,7 @@ export default function CheckoutPage() {
       placedOrder.grandTotal;
     const orderAmount = Number.isFinite(Number(rawTotal))
       ? Number(rawTotal)
-      : orderItemsList.reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0);
+      : Math.max(0, orderSubtotal - orderDiscount + orderShipping);
     const orderStatus = placedOrder.orderStatus || placedOrder.status || 'pending';
 
     return (
@@ -121,14 +140,26 @@ export default function CheckoutPage() {
             Order ID <strong className="text-slate-900">{orderId}</strong> has been confirmed.
             {isBuyNow && cart.length > 0 && ' Your other cart items remain saved.'}
           </p>
-          <div className="mt-6 space-y-1.5 rounded-2xl bg-slate-50 p-4 text-left text-sm">
+          <div className="mt-6 space-y-2 rounded-2xl bg-slate-50 p-5 text-left text-sm">
             <div className="flex justify-between">
               <span className="text-slate-500">Items</span>
               <span className="font-semibold text-slate-900">{orderItemCount}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Amount</span>
-              <span className="font-bold text-slate-900">{formatINR(orderAmount)}</span>
+              <span className="text-slate-500">Subtotal</span>
+              <span className="font-medium text-slate-800">{formatINR(orderSubtotal)}</span>
+            </div>
+            {orderDiscount > 0 && (
+              <div className="flex justify-between text-emerald-600">
+                <span>Coupon Discount</span>
+                <span className="font-semibold">-{formatINR(orderDiscount)}</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-slate-500">Shipping</span>
+              <span className="font-medium text-slate-800">
+                {orderShipping === 0 ? 'FREE' : formatINR(orderShipping)}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Payment Mode</span>
@@ -137,6 +168,10 @@ export default function CheckoutPage() {
             <div className="flex justify-between">
               <span className="text-slate-500">Status</span>
               <span className="font-medium capitalize text-brand-600">{orderStatus}</span>
+            </div>
+            <div className="flex justify-between border-t border-slate-200 pt-2.5 text-base font-extrabold text-slate-900">
+              <span>Total Amount</span>
+              <span>{formatINR(orderAmount)}</span>
             </div>
           </div>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
