@@ -1,0 +1,203 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --em-primary: #343A40;
+  --em-primary-hover: #495057;
+  --em-secondary: #6C757D;
+  --em-light: #F7F8FA;
+  --em-light-hover: #E5E7EB;
+  --em-accent: #FFF4CC;
+  --em-white: #FFFFFF;
+  --em-bg: #EEF1F6;
+  --em-text: #343A40;
+  --em-text-muted: #6C757D;
+  --em-border: #E5E7EB;
+  --em-focus-ring: #ADB5BD;
+  --em-disabled: #D9DDE1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    background:
+      radial-gradient(1100px 520px at 10% -5%, rgba(255, 255, 255, 0.95), transparent 65%),
+      radial-gradient(900px 480px at 90% 5%, rgba(226, 232, 240, 0.7), transparent 60%),
+      linear-gradient(180deg, #f1f4f8 0%, #eaedf3 55%, #f3f5f9 100%);
+    color: var(--em-text);
+    overflow-x: clip;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--em-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .perspective-scene {
+    perspective: 1200px;
+  }
+
+  /* Sleek Modern Elevated Card with soft layered ambient shadow */
+  .card-3d-slab {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 8px 20px -10px rgba(15, 23, 42, 0.1),
+      0 20px 36px -22px rgba(15, 23, 42, 0.12);
+    will-change: transform, box-shadow;
+  }
+
+  .card-3d-slab:hover {
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow:
+      0 4px 10px -2px rgba(15, 23, 42, 0.06),
+      0 18px 32px -12px rgba(15, 23, 42, 0.16),
+      0 32px 52px -24px rgba(15, 23, 42, 0.18);
+  }
+
+  .depth-layer-1,
+  .depth-layer-2,
+  .depth-layer-3 {
+    transform: none;
+  }
+
+  .image-well-3d {
+    box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+  }
+
+  .badge-3d {
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.18);
+  }
+
+  /* Elevated 3D Card with top specular edge, bottom lip, and hover lift + subtle tilt */
+  .card-3d {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 -2px 0 rgba(15, 23, 42, 0.04) inset,
+      0 6px 14px -6px rgba(15, 23, 42, 0.12),
+      0 18px 34px -18px rgba(15, 23, 42, 0.18),
+      0 0 0 1px rgba(148, 163, 184, 0.22);
+    transform: translateZ(0) rotateX(0deg) rotateY(0deg);
+    transform-style: preserve-3d;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 260ms ease;
+    will-change: transform, box-shadow;
+  }
+
+  .card-3d:hover {
+    transform: none;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 -3px 0 rgba(15, 23, 42, 0.06) inset,
+      0 14px 26px -10px rgba(15, 23, 42, 0.18),
+      0 30px 48px -20px rgba(15, 23, 42, 0.26),
+      0 0 0 1px rgba(100, 116, 139, 0.28);
+  }
+
+  /* Soft 3D Elevated Surface Panel (sections, forms, detail boxes) */
+  .surface-3d {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 -3px 0 rgba(15, 23, 42, 0.035) inset,
+      0 10px 24px -10px rgba(15, 23, 42, 0.1),
+      0 28px 50px -28px rgba(15, 23, 42, 0.18),
+      0 0 0 1px rgba(148, 163, 184, 0.2);
+  }
+
+  /* Sleek Tactile Button with soft elevated shadow */
+  .btn-3d {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.16) inset,
+      0 4px 12px -4px rgba(15, 23, 42, 0.32);
+    transform: translateY(0);
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .btn-3d:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.2) inset,
+      0 8px 18px -6px rgba(15, 23, 42, 0.36);
+  }
+
+  .btn-3d:active {
+    transform: translateY(0.5px) scale(0.985);
+    box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.26);
+  }
+
+  /* Raised 3D Floating Navbar */
+  .header-3d {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 8px 24px -12px rgba(15, 23, 42, 0.18),
+      0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  }
+
+  /* 3D Raised Footer Surface */
+  .footer-3d {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 -16px 38px -18px rgba(15, 23, 42, 0.32);
+  }
+}
+
+/* Global automatic subtle 3D elevation on hero, dropdowns, and main inputs */
+@layer utilities {
+  .bg-brand-600:disabled,
+  .bg-brand-500:disabled {
+    background-color: var(--em-disabled);
+    color: #6C757D;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .safe-bottom-bar {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .safe-bottom-pad {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d,
+  .card-3d:hover,
+  .btn-3d,
+  .btn-3d:hover,
+  .btn-3d:active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
