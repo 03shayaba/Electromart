@@ -10,5 +10,7 @@ export default defineConfig({
   },
   preview: {
     port: 5174,
+    host: '0.0.0.0',
+    allowedHosts: ['electromart-1-exh7.onrender.com', '.onrender.com'],
   },
 });
