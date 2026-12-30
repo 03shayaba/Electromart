@@ -58,6 +58,13 @@ export const normalizeProduct = (p) => {
   const attrs = p.attributes && typeof p.attributes === 'object' ? p.attributes : {};
   const stock = Number(p.stock ?? 0);
 
+  const subcategoryObj =
+    typeof p.subcategory === 'object' && p.subcategory !== null ? p.subcategory : null;
+  const subcategoryId = subcategoryObj ? subcategoryObj._id || subcategoryObj.id : '';
+  const subcategoryName = subcategoryObj
+    ? subcategoryObj.name || ''
+    : attrs.Subcategory || (typeof p.subcategory === 'string' && !/^[0-9a-f]{24}$/i.test(p.subcategory) ? p.subcategory : '');
+
   return {
     id: p._id || p.id,
     sku: p.SKU || p.sku || '',
@@ -69,7 +76,8 @@ export const normalizeProduct = (p) => {
       typeof p.category === 'object' && p.category !== null
         ? p.category.name || categorySlug
         : categorySlug,
-    subcategory: attrs.Subcategory || p.subcategory || '',
+    subcategory: subcategoryName,
+    subcategoryId: subcategoryId || (typeof p.subcategory === 'string' && /^[0-9a-f]{24}$/i.test(p.subcategory) ? p.subcategory : ''),
     mrp,
     price: sellingPrice,
     salePrice,
@@ -375,4 +383,34 @@ export const contactsApi = {
       method: 'POST',
       body: { fullName, email, phone, subject, message },
     }),
+};
+
+// 16. Subcategories — Public (2)
+export const normalizeSubcategory = (sub) => {
+  if (!sub) return null;
+  const rawImage = sub.image;
+  const imageUrl =
+    typeof rawImage === 'string'
+      ? rawImage.trim()
+      : rawImage?.url || rawImage?.secure_url || '';
+  const parent =
+    typeof sub.parentCategory === 'object' && sub.parentCategory !== null
+      ? sub.parentCategory
+      : null;
+  return {
+    id: sub._id || sub.id,
+    name: sub.name || '',
+    slug: sub.slug || String(sub.name || '').toLowerCase().replace(/\s+/g, '-'),
+    parentCategoryId: parent ? parent._id || parent.id : sub.parentCategory || '',
+    parentCategoryName: parent ? parent.name || '' : '',
+    parentCategorySlug: parent ? parent.slug || '' : '',
+    image: imageUrl,
+    isActive: sub.isActive !== false,
+  };
+};
+
+export const subcategoriesApi = {
+  list: () => apiClient.request('/subcategories'),
+  listByCategory: (categoryId) =>
+    apiClient.request(`/subcategories/category/${encodeURIComponent(categoryId)}`),
 };

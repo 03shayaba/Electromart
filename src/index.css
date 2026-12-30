@@ -189,9 +189,40 @@
   .safe-bottom-pad {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Continuous seamless circular category marquee */
+  .category-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: category-marquee 85s linear infinite;
+    will-change: transform;
+  }
+
+  @media (min-width: 768px) {
+    .category-marquee-track {
+      animation-duration: 70s;
+    }
+  }
+
+  .category-marquee-viewport:hover .category-marquee-track,
+  .category-marquee-viewport:focus-within .category-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes category-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .category-marquee-track {
+    animation: none !important;
+  }
   .card-3d,
   .card-3d:hover,
   .btn-3d,

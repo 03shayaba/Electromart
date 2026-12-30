@@ -8,13 +8,17 @@ export default function Toast() {
 
   const isSuccess = toast.type === 'success';
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-navy-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-white/10 bg-slate-900/95 px-3.5 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:max-w-sm sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-sm"
+    >
       {isSuccess ? (
-        <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 sm:h-4 sm:w-4" />
       ) : (
-        <Info className="h-4 w-4 text-brand-400 shrink-0" />
+        <Info className="h-3.5 w-3.5 shrink-0 text-blue-400 sm:h-4 sm:w-4" />
       )}
-      <span>{toast.message}</span>
+      <span className="truncate">{toast.message}</span>
     </div>
   );
 }

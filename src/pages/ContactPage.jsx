@@ -105,7 +105,7 @@ export default function ContactPage() {
           <MessageSquare className="h-3.5 w-3.5" />
           Get in Touch
         </div>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
           Contact Us
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
@@ -154,7 +154,7 @@ export default function ContactPage() {
         </div>
 
         {/* Right: Contact Form */}
-        <div className="surface-3d rounded-3xl p-6 sm:p-8 lg:col-span-3">
+        <div className="surface-3d rounded-3xl p-5 sm:p-8 lg:col-span-3">
           <h2 className="text-lg font-bold text-slate-900">Send Us a Message</h2>
           <p className="mt-1 text-xs text-slate-500">
             Fill out the form below and we will get back to you as soon as possible.

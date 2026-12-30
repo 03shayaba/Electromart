@@ -77,6 +77,7 @@ export default function AccountPage() {
     isLoggedIn,
     orders,
     wishlist,
+    products = [],
     registerDemoCustomer,
     loginDemoCustomer,
     logoutDemoCustomer,
@@ -213,20 +214,19 @@ export default function AccountPage() {
 
   if (!isLoggedIn) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10 lg:py-14">
         <Breadcrumb items={[{ label: authMode === 'register' ? 'Create Account' : 'Sign In' }]} />
 
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm md:grid md:grid-cols-12">
           {/* Left Branding Panel */}
           <div className="hidden flex-col justify-between bg-brand-600 p-8 text-white md:col-span-5 md:flex">
             <div>
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-                  <Zap className="h-5 w-5 text-amber-300" />
-                </div>
-                <span className="text-xl font-extrabold tracking-tight">
-                  BHOOMI<span className="text-brand-300">MART</span>
-                </span>
+              <div className="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-sm">
+                <img
+                  src="/bhoomi-black(1).webp"
+                  alt="BHOOMIMART"
+                  className="h-9 w-auto object-contain"
+                />
               </div>
               <h2 className="mt-8 text-2xl font-extrabold leading-tight">
                 {authMode === 'register'
@@ -243,7 +243,7 @@ export default function AccountPage() {
           </div>
 
           {/* Right Form Panel */}
-          <div className="p-7 sm:p-10 md:col-span-7">
+          <div className="p-5 sm:p-10 md:col-span-7">
             {authMode === 'forgot' ? (
               <form onSubmit={handleAuthSubmit} className="space-y-4">
                 <button
@@ -605,69 +605,144 @@ export default function AccountPage() {
                     order.date || (order.createdAt ? String(order.createdAt).slice(0, 10) : '');
                   const orderStatus = order.orderStatus || order.status || 'Pending';
                   const orderTotal = Number(order.total ?? order.totalAmount ?? 0);
+                  const rawPaymentStatus = String(
+                    order.paymentStatus || order.payment?.status || ''
+                  ).trim();
+                  const paymentStatus = rawPaymentStatus
+                    ? rawPaymentStatus.charAt(0).toUpperCase() + rawPaymentStatus.slice(1)
+                    : 'Pending';
+                  const payLower = paymentStatus.toLowerCase();
+                  const paymentBadgeClass = payLower.includes('paid') || payLower.includes('success') || payLower.includes('completed')
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : payLower.includes('fail') || payLower.includes('cancel')
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : payLower.includes('refund')
+                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    : 'bg-slate-50 text-slate-600 border-slate-200';
+                  const statusLower = String(orderStatus).toLowerCase();
+                  const orderStatusBadge = statusLower.includes('deliver')
+                    ? { pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' }
+                    : statusLower.includes('ship')
+                    ? { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-500' }
+                    : statusLower.includes('confirm') || statusLower.includes('process')
+                    ? { pill: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500' }
+                    : statusLower.includes('cancel') || statusLower.includes('fail')
+                    ? { pill: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' }
+                    : { pill: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' };
+                  const paymentMethod =
+                    order.paymentMethod || order.paymentMode || order.payment?.method || '';
                   return (
-                    <div key={oid} className="rounded-2xl border border-slate-200 bg-white p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div>
-                          <p className="text-sm font-bold text-slate-900">{oid}</p>
+                    <div
+                      key={oid}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      {/* Clean Tinted Order Card Header */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 bg-slate-50/80 px-5 py-3.5">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              Order
+                            </span>
+                            <p className="truncate font-mono text-xs font-bold text-slate-900 sm:text-sm">
+                              #{oid}
+                            </p>
+                          </div>
                           {orderDate && (
-                            <p className="text-xs text-slate-500">Placed on {orderDate}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">Placed on {orderDate}</p>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {(paymentMethod || !payLower.includes('pending')) && (
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${paymentBadgeClass}`}
+                            >
+                              {payLower.includes('pending')
+                                ? `Payment: ${String(paymentMethod).toUpperCase()}`
+                                : `Payment: ${paymentStatus}${
+                                    paymentMethod ? ` (${String(paymentMethod).toUpperCase()})` : ''
+                                  }`}
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold capitalize ${orderStatusBadge.pill}`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${orderStatusBadge.dot}`} />
                             {orderStatus}
                           </span>
-                          <span className="text-sm font-extrabold text-slate-900">
+                          <span className="ml-1 text-sm font-extrabold text-slate-900 sm:text-base">
                             {formatINR(orderTotal)}
                           </span>
                         </div>
                       </div>
-                      <div className="mt-4 space-y-3">
+
+                      {/* Order Items */}
+                      <div className="divide-y divide-slate-100 px-5">
                         {(order.items || []).map((item, itemIdx) => {
-                          const itemKey = `${oid}-${item.id || item._id || item.product?._id || itemIdx}`;
+                          const itemId = item.productId || item.product?._id || item.product?.id || item.id || item._id;
+                          const itemKey = `${oid}-${itemId || itemIdx}`;
                           const itemName = item.name || item.product?.name || 'Product';
                           const itemQty = Number(item.quantity ?? item.qty ?? 1);
                           const itemPrice = Number(item.price ?? item.product?.price ?? 0);
+                          const matchedProduct = products.find(
+                            (p) =>
+                              (itemId && String(p.id) === String(itemId)) ||
+                              (itemName &&
+                                String(p.name || '').trim().toLowerCase() ===
+                                  String(itemName).trim().toLowerCase())
+                          );
                           const rawImg =
                             (typeof item.image === 'string' ? item.image : item.image?.url) ||
                             item.product?.images?.[0]?.url ||
-                            item.product?.images?.[0];
+                            item.product?.images?.[0] ||
+                            matchedProduct?.image ||
+                            matchedProduct?.images?.[0];
                           const imgSrc =
                             (typeof rawImg === 'string' ? rawImg : '') ||
-                            getCategoryFallback(item.category);
+                            getCategoryFallback(item.category || matchedProduct?.category);
                           return (
-                            <div key={itemKey} className="flex items-center gap-3">
+                            <div key={itemKey} className="flex items-center gap-3.5 py-4">
                               <img
                                 src={imgSrc}
                                 alt={itemName}
                                 onError={(e) => {
                                   e.currentTarget.onerror = null;
-                                  e.currentTarget.src = getCategoryFallback(item.category);
+                                  e.currentTarget.src = getCategoryFallback(
+                                    item.category || matchedProduct?.category
+                                  );
                                 }}
-                                className="h-12 w-14 rounded-lg bg-slate-100 object-cover"
+                                className="h-14 w-16 shrink-0 rounded-xl border border-slate-200/80 bg-slate-50 object-cover sm:h-16 sm:w-16"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-slate-800">{itemName}</p>
-                                <p className="text-xs text-slate-500">
-                                  Qty {itemQty} · {formatINR(itemPrice)}
+                                <p className="truncate text-sm font-semibold text-slate-900">
+                                  {itemName}
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                  Qty {itemQty} × {formatINR(itemPrice)}
                                 </p>
                               </div>
+                              <p className="shrink-0 text-sm font-bold text-slate-900">
+                                {formatINR(itemPrice * itemQty)}
+                              </p>
                             </div>
                           );
                         })}
                       </div>
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                        <p className="text-xs text-slate-400">
-                          Ship to: {formatShippingAddress(order.shippingAddress)}
+
+                      {/* Footer: Shipping Address + Action Pills */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/40 px-5 py-3.5">
+                        <p className="flex min-w-0 items-start gap-1.5 text-xs text-slate-500">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <span className="truncate">
+                            Ship to: {formatShippingAddress(order.shippingAddress)}
+                          </span>
                         </p>
-                        <div className="flex items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
                               setTrackingOrderId((prev) => (prev === oid ? null : oid))
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
                           >
                             <Truck className="h-3.5 w-3.5 text-brand-600" />
                             {trackingOrderId === oid ? 'Hide Tracking' : 'Track Order'}
@@ -677,7 +752,7 @@ export default function AccountPage() {
                               type="button"
                               disabled={storeLoading}
                               onClick={() => cancelOrder(oid)}
-                              className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                              className="rounded-full border border-rose-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 disabled:opacity-50"
                             >
                               Cancel Order
                             </button>
@@ -708,27 +783,32 @@ export default function AccountPage() {
 
                         if (isCancelled) {
                           return (
-                            <div className="mt-4 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                              <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
-                              <div>
-                                <p className="font-bold">Order Cancelled</p>
-                                <p className="text-xs text-rose-600">
-                                  This order has been cancelled and will not be shipped.
-                                </p>
+                            <div className="border-t border-slate-100 bg-white px-5 py-4">
+                              <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                                <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                                <div>
+                                  <p className="font-bold">Order Cancelled</p>
+                                  <p className="text-xs text-rose-600">
+                                    This order has been cancelled and will not be shipped.
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           );
                         }
 
                         return (
-                          <div className="mt-4 border-t border-slate-100 pt-4">
+                          <div className="border-t border-slate-100 bg-white px-5 py-4">
                             <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
                               Order Progress
                             </p>
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                               {steps.map((step, sIdx) => {
-                                const isCompleted = sIdx < currentIdx;
-                                const isCurrent = sIdx === currentIdx;
+                                const isDeliveredFinal = statusKey === 'delivered';
+                                const isCompleted = isDeliveredFinal
+                                  ? sIdx <= currentIdx
+                                  : sIdx < currentIdx;
+                                const isCurrent = !isDeliveredFinal && sIdx === currentIdx;
                                 const StepIcon = step.icon;
                                 return (
                                   <div
@@ -842,12 +922,17 @@ export default function AccountPage() {
 
           {tab === 'addresses' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-slate-900">Saved Addresses</h2>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">Saved Addresses</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Manage your delivery addresses for faster checkout.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowAddrForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Address
                 </button>
@@ -914,34 +999,85 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {(customer.addresses || []).map((addr, idx) => {
                   const addrId = addr.id || addr._id || `addr-${idx}`;
+                  const addrTitle = addr.label || `Delivery Address ${idx + 1}`;
+                  const street = addr.line1 || addr.street || '';
+                  const cityStatePin = [
+                    addr.city,
+                    addr.state ? `${addr.state} - ${addr.pincode || addr.postalCode || ''}` : addr.pincode || addr.postalCode,
+                  ]
+                    .filter(Boolean)
+                    .join(', ');
                   return (
-                    <div key={addrId} className="rounded-2xl border border-slate-200 bg-white p-5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-900">
-                          {addr.label || (addr.isDefault ? 'Default' : 'Saved')}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          {addr.isDefault && (
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                              Default
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => removeCustomerAddress(addrId)}
-                            className="rounded p-1 text-slate-400 hover:text-rose-600"
+                    <div
+                      key={addrId}
+                      className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
+                        addr.isDefault ? 'border-emerald-200' : 'border-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                              addr.isDefault
+                                ? 'bg-emerald-50 text-emerald-600'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                            <MapPin className="h-4 w-4" />
+                          </div>
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="truncate text-sm font-bold text-slate-900">
+                              {addrTitle}
+                            </span>
+                            {addr.isDefault && (
+                              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                                Default
+                              </span>
+                            )}
+                          </div>
                         </div>
+
+                        <button
+                          type="button"
+                          title="Delete address"
+                          aria-label="Delete address"
+                          onClick={() => removeCustomerAddress(addrId)}
+                          className="shrink-0 rounded-lg border border-slate-200 p-1.5 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <p className="mt-2 text-sm text-slate-600">{addr.line1 || addr.street}</p>
-                      <p className="text-sm text-slate-600">
-                        {addr.city}, {addr.state} - {addr.pincode || addr.postalCode}
-                      </p>
+
+                      <div className="mt-3.5 space-y-0.5 pl-[46px] text-sm leading-relaxed text-slate-600">
+                        {street && <p>{street}</p>}
+                        {cityStatePin && <p>{cityStatePin}</p>}
+                        {(addr.phone || customer.phone) && (
+                          <p className="pt-1 text-xs font-medium text-slate-500">
+                            Phone: {addr.phone || customer.phone}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
+
+                {!showAddrForm && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddrForm(true)}
+                    className="flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-5 text-center transition hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm">
+                      <Plus className="h-5 w-5" />
+                    </div>
+                    <span className="text-sm font-semibold text-slate-700">
+                      Add New Address
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      Save a home or office delivery location
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           )}

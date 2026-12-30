@@ -30,7 +30,7 @@ export default function WishlistPage() {
       <Breadcrumb items={[{ label: 'Wishlist' }]} />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+        <h1 className="text-xl font-extrabold text-slate-900 sm:text-3xl">
           My Wishlist ({wishlist.length})
         </h1>
         <button
@@ -43,7 +43,7 @@ export default function WishlistPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {wishlist.map((item) => (
           <div
             key={item.id}

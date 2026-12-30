@@ -128,8 +128,8 @@ export default function CheckoutPage() {
     const orderStatus = placedOrder.orderStatus || placedOrder.status || 'pending';
 
     return (
-      <div className="mx-auto max-w-2xl px-4 py-14 text-center sm:px-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+      <div className="mx-auto max-w-2xl px-4 py-8 text-center sm:px-6 sm:py-14">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CheckCircle2 className="h-9 w-9" />
           </div>
@@ -195,9 +195,9 @@ export default function CheckoutPage() {
 
   if (!isLoggedIn) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-14 text-center sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-8 text-center sm:px-6 sm:py-14">
         <Breadcrumb items={[{ label: 'Cart', to: '/cart' }, { label: 'Checkout' }]} />
-        <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+        <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
             <Lock className="h-7 w-7" />
           </div>

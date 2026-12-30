@@ -1,22 +1,36 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AirVent,
   Armchair,
   ArrowRight,
+  BedDouble,
+  Cable,
   Clock,
+  Fan,
   Flame,
   Heart,
+  Lightbulb,
   Minus,
+  Plug,
   Plus,
   ShieldCheck,
+  Sofa,
   Sparkles,
+  Speaker,
   Tag,
+  ToggleRight,
   TrendingUp,
   Truck,
   Tv,
   Zap,
 } from 'lucide-react';
-import { bannersApi, normalizeBanner } from '../services/api';
+import {
+  bannersApi,
+  normalizeBanner,
+  normalizeSubcategory,
+  subcategoriesApi,
+} from '../services/api';
 import { formatINR, getCategoryFallback } from '../services/mockData';
 import { useStore } from '../context/StoreContext';
 import CategoryCard from '../components/CategoryCard';
@@ -30,6 +44,33 @@ const CATEGORY_ICON_MAP = {
   electrical: Zap,
   furniture: Armchair,
 };
+
+function getSubcategoryIcon(name = '') {
+  const n = String(name).toLowerCase();
+  if (n.includes('washing')) return Sparkles;
+  if (/\bac\b/.test(n) || n.includes('air cond')) return AirVent;
+  if (n.includes('tv') || n.includes('television')) return Tv;
+  if (n.includes('fan')) return Fan;
+  if (n.includes('light') || n.includes('bulb') || n.includes('led')) return Lightbulb;
+  if (n.includes('switch')) return ToggleRight;
+  if (n.includes('cable') || n.includes('wire')) return Cable;
+  if (n.includes('mcb')) return ShieldCheck;
+  if (n.includes('accessor') || n.includes('plug')) return Plug;
+  if (n.includes('speaker') || n.includes('audio')) return Speaker;
+  if (n.includes('sofa')) return Sofa;
+  if (n.includes('bed')) return BedDouble;
+  if (n.includes('chair')) return Armchair;
+  return Sparkles;
+}
+
+function formatSubcategoryLabel(name = '') {
+  const trimmed = String(name).trim();
+  if (!trimmed) return '';
+  if (trimmed === trimmed.toLowerCase()) {
+    return trimmed.replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+  return trimmed;
+}
 
 const CATEGORY_BUTTON_CLASS = {
   electronics: 'bg-brand-600 hover:bg-brand-700 text-white',
@@ -155,12 +196,12 @@ function EditorialProductCard({ product }) {
               type="button"
               disabled={outOfStock}
               onClick={() => addToCart(product, 1)}
-              className="shrink-0 rounded-full bg-navy-900 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="shrink-0 rounded-full bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               {outOfStock ? 'Out' : 'Add'}
             </button>
           ) : (
-            <div className="inline-flex h-8 shrink-0 items-center overflow-hidden rounded-full bg-navy-900 text-white shadow-sm">
+            <div className="inline-flex h-8 shrink-0 items-center overflow-hidden rounded-full bg-blue-600 text-white shadow-sm">
               <button
                 type="button"
                 onClick={() => updateCartQuantity(product.id, qty - 1)}
@@ -198,6 +239,7 @@ export default function HomePage() {
     recentlyViewed,
   } = useStore();
   const [liveBanners, setLiveBanners] = useState([]);
+  const [liveSubcategories, setLiveSubcategories] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -214,6 +256,19 @@ export default function HomePage() {
       })
       .catch(() => {
         if (active) setLiveBanners([]);
+      });
+    subcategoriesApi
+      .list()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+        const normalized = list
+          .map(normalizeSubcategory)
+          .filter((s) => s && s.id && s.isActive !== false);
+        setLiveSubcategories(normalized);
+      })
+      .catch(() => {
+        if (active) setLiveSubcategories([]);
       });
     return () => {
       active = false;
@@ -275,96 +330,247 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* 2. Shop by Category (Right below Hero Banner) */}
-      {categories.length > 0 && (
-        <section className="border-b border-slate-200 bg-slate-50 py-12">
+      {/* 2. Shop by Category (Circular Infinite Auto-Slider, pauses on hover) */}
+      {categories.length > 0 && (() => {
+        // Repeat items so the track stays seamless on wide desktop viewports even with 3 categories
+        const repeatCount = Math.max(2, Math.ceil(8 / categories.length));
+        const loopSet = Array.from({ length: repeatCount }, (_, rIdx) =>
+          categories.map((cat) => ({ cat, key: `${rIdx}-${cat.id}` }))
+        ).flat();
+
+        return (
+          <section className="overflow-hidden border-b border-slate-200 bg-slate-50 py-10 sm:py-12">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="mb-6 flex items-end justify-between gap-3 sm:mb-8">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 sm:text-xs">
+                    Shop By Department
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl lg:text-3xl">
+                    Shop by Category
+                  </h2>
+                </div>
+                <Link
+                  to="/products"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:py-2"
+                >
+                  Browse All ({allProducts.length}) <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <div className="category-marquee-viewport relative overflow-hidden py-3">
+                {/* Soft left & right edge fade masks */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-slate-50 to-transparent sm:w-20"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-slate-50 to-transparent sm:w-20"
+                />
+
+                <div className="category-marquee-track">
+                  {/* First half */}
+                  <div className="flex shrink-0 items-start gap-8 pr-8 sm:gap-12 sm:pr-12 lg:gap-14 lg:pr-14">
+                    {loopSet.map(({ cat, key }) => (
+                      <CategoryCard
+                        key={`a-${key}`}
+                        category={cat}
+                        productCount={allProducts.filter((p) => p.category === cat.slug).length}
+                      />
+                    ))}
+                  </div>
+                  {/* Duplicate second half for seamless infinite loop */}
+                  <div
+                    aria-hidden="true"
+                    className="flex shrink-0 items-start gap-8 pr-8 sm:gap-12 sm:pr-12 lg:gap-14 lg:pr-14"
+                  >
+                    {loopSet.map(({ cat, key }) => (
+                      <CategoryCard
+                        key={`b-${key}`}
+                        category={cat}
+                        productCount={allProducts.filter((p) => p.category === cat.slug).length}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* 2.5. Shop by Subcategory (Same Circular Auto-Slider UI as Category, pauses on hover) */}
+      {liveSubcategories.length > 0 && (
+        <section className="overflow-hidden border-b border-slate-200 bg-white py-10 sm:py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                  Shop By Department
+            <div className="mb-6 flex items-end justify-between gap-3 sm:mb-8">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 sm:text-xs">
+                  Browse Quickly
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                  Shop by Category
+                <h2 className="mt-0.5 text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl lg:text-3xl">
+                  Shop by Subcategory
                 </h2>
               </div>
               <Link
                 to="/products"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:py-2"
               >
-                Browse All ({allProducts.length}) <ArrowRight className="h-4 w-4" />
+                View All <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {categories.map((cat) => (
-                <CategoryCard
-                  key={cat.id}
-                  category={cat}
-                  productCount={allProducts.filter((p) => p.category === cat.slug).length}
-                />
+            <div className="category-marquee-viewport relative overflow-hidden py-3">
+              {/* Soft left & right edge fade masks */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent sm:w-20"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent sm:w-20"
+              />
+
+              <div className="category-marquee-track">
+                {[0, 1].map((copyIdx) => (
+                  <div
+                    key={copyIdx}
+                    aria-hidden={copyIdx === 1}
+                    className="flex shrink-0 items-start gap-8 pr-8 sm:gap-12 sm:pr-12 lg:gap-14 lg:pr-14"
+                  >
+                    {liveSubcategories.map((sub) => {
+                      const parentCat =
+                        categories.find((c) => String(c.id) === String(sub.parentCategoryId)) ||
+                        categories.find(
+                          (c) =>
+                            c.slug &&
+                            sub.parentCategorySlug &&
+                            String(c.slug).toLowerCase() ===
+                              String(sub.parentCategorySlug).toLowerCase()
+                        );
+                      const parentSlug = parentCat?.slug || sub.parentCategorySlug || '';
+                      const linkTo = parentSlug
+                        ? `/products?category=${parentSlug}&subcategory=${sub.id}`
+                        : `/products?subcategory=${sub.id}`;
+                      const displayName = formatSubcategoryLabel(sub.name);
+                      const SubIcon = getSubcategoryIcon(sub.name);
+
+                      return (
+                        <Link
+                          key={`${copyIdx}-${sub.id}`}
+                          to={linkTo}
+                          aria-label={`Browse ${displayName}`}
+                          className="group flex shrink-0 flex-col items-center text-center focus:outline-none"
+                        >
+                          {/* Circular Image — Same Exact Style as CategoryCard, Zero Text Overlay */}
+                          <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-md ring-1 ring-slate-200/80 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg group-hover:ring-slate-400 sm:h-32 sm:w-32 lg:h-36 lg:w-36">
+                            {sub.image ? (
+                              <img
+                                src={sub.image}
+                                alt={displayName}
+                                loading="lazy"
+                                className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-110"
+                              />
+                            ) : (
+                              <SubIcon className="h-8 w-8 text-slate-400 sm:h-10 sm:w-10" />
+                            )}
+                          </div>
+
+                          {/* Subcategory Name Strictly Below Image */}
+                          <h3 className="mt-3.5 max-w-[112px] truncate text-sm font-bold tracking-tight text-slate-900 transition-colors group-hover:text-brand-600 sm:max-w-[144px] sm:text-base">
+                            {displayName}
+                          </h3>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Trending Products (2 Rows, No Slider Arrows) */}
+      {trendingProducts.length > 0 && (
+        <section className="border-b border-slate-200 bg-white py-8 sm:py-12">
+          <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
+            <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 sm:text-xs">
+                  <TrendingUp className="h-3.5 w-3.5" /> Most Viewed
+                </p>
+                <h2 className="mt-0.5 truncate text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl">Trending Products</h2>
+              </div>
+              <Link
+                to="/products?sort=popular"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:py-2"
+              >
+                See All <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {trendingProducts.slice(0, 8).map((product, idx) => (
+                <div key={product.id} className={idx >= 4 ? 'hidden lg:block' : ''}>
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* 3. Trending Products */}
-      {trendingProducts.length > 0 && (
-        <section className="border-b border-slate-200 bg-white py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 flex items-end justify-between">
-              <div>
-                <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-700">
-                  <TrendingUp className="h-3.5 w-3.5" /> Most Viewed
-                </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Trending Products</h2>
-              </div>
-              <Link to="/products?sort=popular" className="text-xs font-bold text-brand-600 hover:underline">
-                Explore →
-              </Link>
-            </div>
-            <ProductSlider products={trendingProducts} />
-          </div>
-        </section>
-      )}
-
-      {/* 3. Best Sellers */}
+      {/* 3. Best Sellers (2 Rows, No Slider Arrows) */}
       {bestSellers.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mb-6 flex items-end justify-between">
-            <div>
-              <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand-600">
+        <section className="mx-auto max-w-7xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8">
+          <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-brand-600 sm:text-xs">
                 <Flame className="h-3.5 w-3.5" /> Customer Favorites
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Best Sellers</h2>
+              <h2 className="mt-0.5 truncate text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl">Best Sellers</h2>
             </div>
-            <Link to="/products?sort=popular" className="text-xs font-bold text-brand-600 hover:underline">
-              See All →
+            <Link
+              to="/products?sort=popular"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:py-2"
+            >
+              See All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <ProductSlider products={bestSellers} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {bestSellers.slice(0, 8).map((product, idx) => (
+              <div key={product.id} className={idx >= 4 ? 'hidden lg:block' : ''}>
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
       {/* 4. Special Deals */}
       {specialDeals.length > 0 && (
-        <section className="border-t border-slate-200 bg-white py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 flex items-end justify-between">
-              <div>
-                <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-rose-600">
+        <section className="border-t border-slate-200 bg-white py-8 sm:py-12">
+          <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
+            <div className="mb-4 flex items-end justify-between gap-3 sm:mb-6">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-600 sm:text-xs">
                   <Tag className="h-3.5 w-3.5" /> Verified Discounts
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Special Deals</h2>
+                <h2 className="mt-0.5 truncate text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl">Special Deals</h2>
               </div>
-              <Link to="/products?deals=true" className="text-xs font-bold text-rose-600 hover:underline">
-                All Deals →
+              <Link
+                to="/products?deals=true"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 sm:px-4 sm:py-2"
+              >
+                All Deals <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {specialDeals.map((p) => (
-                <ProductCard key={p.id} product={p} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {specialDeals.map((p, idx) => (
+                <div key={p.id} className={idx >= 2 ? 'hidden lg:block' : ''}>
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </div>
@@ -373,22 +579,27 @@ export default function HomePage() {
 
       {/* 5. Recommended For You */}
       {recommendedProducts.length > 0 && (
-        <section className="border-t border-slate-200 bg-slate-50 py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 flex items-end justify-between">
-              <div>
-                <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-emerald-700">
+        <section className="border-t border-slate-200 bg-slate-50 py-8 sm:py-12">
+          <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
+            <div className="mb-4 flex items-end justify-between gap-3 sm:mb-6">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 sm:text-xs">
                   <Sparkles className="h-3.5 w-3.5" /> Top Rated
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Recommended For You</h2>
+                <h2 className="mt-0.5 truncate text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl">Recommended For You</h2>
               </div>
-              <Link to="/products?sort=rating" className="text-xs font-bold text-brand-600 hover:underline">
-                View All →
+              <Link
+                to="/products?sort=rating"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-4 sm:py-2"
+              >
+                View All <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {recommendedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {recommendedProducts.map((p, idx) => (
+                <div key={p.id} className={idx >= 2 ? 'hidden lg:block' : ''}>
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </div>
@@ -404,10 +615,10 @@ export default function HomePage() {
                 <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
                   <Clock className="h-3.5 w-3.5" /> Your Activity
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Recently Viewed</h2>
+                <h2 className="mt-0.5 text-lg font-extrabold text-slate-900 sm:mt-1 sm:text-2xl">Recently Viewed</h2>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {recentlyViewedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -416,133 +627,141 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 8. Trust & Delivery Strip (3D Elevated Feature Cards) */}
-      <section className="border-y border-slate-200/80 bg-gradient-to-b from-slate-100/70 via-slate-50 to-slate-100/70 py-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      {/* 8. Trust & Delivery Strip (Clean Balanced Feature Cards) */}
+      <section className="border-y border-slate-200/80 bg-slate-50/80 py-6 sm:py-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:gap-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             {
               icon: Truck,
               title: 'Free Delivery',
               sub: 'Orders above ₹5,000',
-              iconGrad: 'from-blue-500 to-blue-700',
-              iconShadow: 'shadow-[0_8px_18px_-6px_rgba(37,99,235,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]',
+              iconBg: 'bg-blue-50 text-blue-600 ring-1 ring-blue-100',
             },
             {
               icon: ShieldCheck,
               title: 'Trusted Warranty',
               sub: 'Up to 10 Years coverage',
-              iconGrad: 'from-emerald-500 to-emerald-700',
-              iconShadow: 'shadow-[0_8px_18px_-6px_rgba(16,185,129,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]',
+              iconBg: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100',
             },
             {
               icon: Zap,
               title: 'Energy Efficient',
               sub: 'BLDC & 5-Star rated',
-              iconGrad: 'from-amber-400 to-amber-600',
-              iconShadow: 'shadow-[0_8px_18px_-6px_rgba(245,158,11,0.55),inset_0_1px_0_rgba(255,255,255,0.4)]',
+              iconBg: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100',
             },
             {
               icon: Tag,
               title: 'Special Offers',
-              sub: 'WELCOME10 · HOME15',
-              iconGrad: 'from-rose-500 to-rose-700',
-              iconShadow: 'shadow-[0_8px_18px_-6px_rgba(225,29,72,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]',
+              sub: 'Save with live coupons',
+              iconBg: 'bg-rose-50 text-rose-600 ring-1 ring-rose-100',
             },
           ].map((item) => (
-            <TiltCard3D
+            <div
               key={item.title}
-              maxTilt={5}
-              className="group flex items-center gap-4 rounded-2xl p-4 sm:p-5"
+              className="flex flex-col items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-3.5 sm:p-5 sm:text-left"
             >
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${item.iconGrad} text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${item.iconShadow}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.iconBg} sm:h-12 sm:w-12 sm:rounded-2xl`}
               >
-                <item.icon className="h-5 w-5 drop-shadow-sm" />
+                <item.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900">{item.title}</p>
-                <p className="mt-0.5 text-xs font-medium text-slate-500">{item.sub}</p>
+                <p className="text-xs font-bold text-slate-900 sm:text-sm">{item.title}</p>
+                <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">{item.sub}</p>
               </div>
-            </TiltCard3D>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* 9. Asymmetric Split Editorial Category Sections (Alternating Left/Right) */}
-      {categories.map((cat, idx) => {
-        const allCatProducts = allProducts.filter((p) => p.category === cat.slug);
-        const categoryProducts = allCatProducts.slice(0, 4);
-        const isReversed = idx % 2 === 1;
+      {/* 9. Subcategory-Wise Showcase Rows (Live from GET /subcategories) */}
+      {liveSubcategories.map((sub) => {
+        const subNameLower = String(sub.name || '').trim().toLowerCase();
+        const subProducts = allProducts.filter(
+          (p) =>
+            (p.subcategoryId && String(p.subcategoryId) === String(sub.id)) ||
+            (subNameLower && String(p.subcategory || '').trim().toLowerCase() === subNameLower)
+        );
 
-        if (categoryProducts.length === 0) return null;
+        if (subProducts.length === 0) return null;
+
+        const visibleProducts = subProducts.slice(0, 4);
+        const parentCat =
+          categories.find((c) => String(c.id) === String(sub.parentCategoryId)) ||
+          categories.find(
+            (c) =>
+              c.slug &&
+              sub.parentCategorySlug &&
+              String(c.slug).toLowerCase() === String(sub.parentCategorySlug).toLowerCase()
+          );
+        const parentSlug = parentCat?.slug || sub.parentCategorySlug || '';
+        const parentName = String(parentCat?.name || sub.parentCategoryName || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+        const CatIcon = CATEGORY_ICON_MAP[parentSlug] || Sparkles;
+        const iconStyleMap = {
+          electronics: 'bg-blue-50 text-blue-600 ring-blue-100',
+          electrical: 'bg-amber-50 text-amber-600 ring-amber-100',
+          furniture: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
+        };
+        const iconStyle =
+          iconStyleMap[parentSlug] || 'bg-slate-100 text-slate-700 ring-slate-200';
+        const linkTo = parentSlug
+          ? `/products?category=${parentSlug}&subcategory=${sub.id}`
+          : `/products?subcategory=${sub.id}`;
 
         return (
           <section
-            key={cat.id}
-            id={cat.slug}
-            className="border-t border-slate-200/80 py-12 sm:py-14"
+            key={sub.id}
+            id={sub.slug || sub.id}
+            className="border-t border-slate-200/80 py-8 sm:py-11"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div
-                className={`grid grid-cols-1 gap-5 lg:items-stretch ${
-                  isReversed
-                    ? 'lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]'
-                    : 'lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]'
-                }`}
-              >
-                {/* Tall Lifestyle Category Card */}
-                <Link
-                  to={`/products?category=${cat.slug}`}
-                  aria-label={`Explore ${cat.name}`}
-                  className={`group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-3xl bg-slate-900 p-6 shadow-md sm:min-h-[420px] sm:p-7 lg:min-h-full ${
-                    isReversed ? 'lg:order-2' : 'lg:order-1'
-                  }`}
-                >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = cat.fallbackImage;
-                    }}
-                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  {/* Smooth Bottom Readability Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/35 to-transparent" />
-
-                  <div className="relative z-10 flex flex-col items-start">
-                    <span className="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
-                      {allCatProducts.length}{' '}
-                      {allCatProducts.length === 1 ? 'Product' : 'Products'}
-                    </span>
-
-                    <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                      {cat.name}
-                    </h2>
-
-                    {cat.description && (
-                      <p className="mt-1.5 line-clamp-2 max-w-xs text-sm leading-relaxed text-slate-200">
-                        {cat.description}
+              {/* Clean Single-Row Subcategory Section Header */}
+              <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 sm:h-11 sm:w-11 sm:rounded-2xl ${iconStyle}`}
+                  >
+                    <CatIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    {parentName && (
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 sm:text-[11px]">
+                        {parentName}
                       </p>
                     )}
-
-                    <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition group-hover:bg-slate-100">
-                      Explore {cat.name}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+                    <h2 className="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                      {formatSubcategoryLabel(sub.name)}
+                    </h2>
                   </div>
-                </Link>
-
-                {/* 2x2 Compact Product Grid */}
-                <div
-                  className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-                    isReversed ? 'lg:order-1' : 'lg:order-2'
-                  }`}
-                >
-                  {categoryProducts.map((product) => (
-                    <EditorialProductCard key={product.id} product={product} />
-                  ))}
                 </div>
+
+                <Link
+                  to={linkTo}
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 sm:gap-1.5 sm:px-4 sm:py-2"
+                >
+                  <span className="sm:hidden">See All</span>
+                  <span className="hidden sm:inline">View All {formatSubcategoryLabel(sub.name)}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              {/* Dynamic Row: Full width on mobile if 1 product, exact same 4-col width on desktop */}
+              <div
+                className={
+                  visibleProducts.length === 1
+                    ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4'
+                    : 'grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'
+                }
+              >
+                {visibleProducts.map((product, idx) => (
+                  <div key={product.id} className={idx >= 2 ? 'hidden lg:block' : ''}>
+                    <ProductCard product={product} />
+                  </div>
+                ))}
               </div>
             </div>
           </section>

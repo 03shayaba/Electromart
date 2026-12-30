@@ -112,7 +112,7 @@ export default function CartPage() {
       <Breadcrumb items={[{ label: 'Shopping Cart' }]} />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+        <h1 className="text-xl font-extrabold text-slate-900 sm:text-3xl">
           Shopping Cart ({cart.reduce((s, i) => s + i.quantity, 0)} items)
         </h1>
         <button

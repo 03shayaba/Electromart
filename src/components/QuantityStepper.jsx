@@ -8,8 +8,8 @@ import { useStore } from '../context/StoreContext';
  * - size="md": h-12 (48px), text-sm font-semibold, rounded-xl, icon h-4 w-4 shrink-0
  */
 export const BUTTON_SIZE_CLASSES = {
-  sm: 'h-10 px-3.5 text-xs font-semibold rounded-xl gap-1.5',
-  md: 'h-12 px-5 text-sm font-semibold rounded-xl gap-2',
+  sm: 'h-9 px-3 text-xs sm:h-10 sm:px-4 font-semibold rounded-full gap-1.5',
+  md: 'h-12 px-6 text-sm font-semibold rounded-full gap-2',
 };
 
 export default function QuantityStepper({
@@ -41,10 +41,10 @@ export default function QuantityStepper({
           e.stopPropagation();
           addToCart(product, 1);
         }}
-        className={`btn-3d inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-brand-600 text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none disabled:transform-none ${sizeClass} ${minWidthClass}`}
+        className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none ${sizeClass} ${minWidthClass}`}
         aria-label={outOfStock ? 'Out of stock' : `Add ${product.name} to cart`}
       >
-        <ShoppingCart className="h-4 w-4 shrink-0" />
+        <ShoppingCart className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
         <span>{outOfStock ? 'Out of Stock' : label}</span>
       </button>
     );
@@ -52,8 +52,8 @@ export default function QuantityStepper({
 
   return (
     <div
-      className={`inline-flex items-center justify-between overflow-hidden rounded-xl bg-brand-600 text-white shadow-sm ${
-        size === 'md' ? 'h-12' : 'h-10'
+      className={`inline-flex items-center justify-center gap-4 overflow-hidden rounded-full bg-emerald-600 px-3 text-white shadow-sm sm:gap-5 ${
+        size === 'md' ? 'h-12 px-4' : 'h-9 sm:h-10'
       } ${minWidthClass}`}
       role="group"
       aria-label={`Quantity selector for ${product.name}`}
@@ -66,19 +66,26 @@ export default function QuantityStepper({
           updateCartQuantity(product.id, qty - 1);
         }}
         aria-label={`Decrease quantity of ${product.name}`}
-        className={`flex h-full shrink-0 items-center justify-center border-r border-white/15 text-white transition hover:bg-white/15 active:bg-white/25 ${
-          size === 'md' ? 'w-12' : 'w-11'
+        className={`flex shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/20 active:scale-95 ${
+          size === 'md' ? 'h-8 w-8' : 'h-7 w-7'
         }`}
       >
-        <Minus className="h-4 w-4 shrink-0" />
+        <Minus className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
       </button>
 
       <span
-        className={`flex-1 px-2 text-center font-bold tracking-wide text-white select-none ${
+        className={`min-w-[1.5rem] whitespace-nowrap text-center font-bold tracking-wide text-white select-none ${
           size === 'md' ? 'text-sm' : 'text-xs'
         }`}
       >
-        {fullWidth ? `${qty} in Cart` : qty}
+        {fullWidth ? (
+          <>
+            <span className="sm:hidden">{qty}</span>
+            <span className="hidden sm:inline">{qty} in Cart</span>
+          </>
+        ) : (
+          qty
+        )}
       </span>
 
       <button
@@ -90,11 +97,11 @@ export default function QuantityStepper({
           updateCartQuantity(product.id, qty + 1);
         }}
         aria-label={`Increase quantity of ${product.name}`}
-        className={`flex h-full shrink-0 items-center justify-center border-l border-white/15 text-white transition hover:bg-white/15 active:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 ${
-          size === 'md' ? 'w-12' : 'w-11'
+        className={`flex shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 ${
+          size === 'md' ? 'h-8 w-8' : 'h-7 w-7'
         }`}
       >
-        <Plus className="h-4 w-4 shrink-0" />
+        <Plus className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
       </button>
     </div>
   );

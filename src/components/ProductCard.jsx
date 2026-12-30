@@ -45,14 +45,14 @@ export default function ProductCard({ product }) {
         </Link>
 
         {/* Top Left Discount / Badge */}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
           {discount > 0 && (
-            <span className="rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-sm">
+            <span className="rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-sm sm:rounded-lg sm:px-2 sm:text-[11px]">
               {discount}% OFF
             </span>
           )}
           {product.badge && (
-            <span className="rounded-lg bg-navy-900/90 px-2 py-0.5 text-[11px] font-medium text-white shadow-sm backdrop-blur-sm">
+            <span className="hidden rounded-lg bg-navy-900/90 px-2 py-0.5 text-[11px] font-medium text-white shadow-sm backdrop-blur-sm sm:inline-block">
               {product.badge}
             </span>
           )}
@@ -63,11 +63,11 @@ export default function ProductCard({ product }) {
           type="button"
           onClick={() => toggleWishlist(product)}
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-sm transition hover:scale-105 ${
+          className={`absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-sm transition hover:scale-105 sm:right-3 sm:top-3 sm:h-8 sm:w-8 ${
             wishlisted ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'
           }`}
         >
-          <Heart className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />
+          <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${wishlisted ? 'fill-current' : ''}`} />
         </button>
 
         {/* Compact Rating Pill (only when product has ratings) */}
@@ -81,50 +81,51 @@ export default function ProductCard({ product }) {
       </div>
 
       {/* Card Body */}
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3.5">
         {/* Category & Brand Row */}
-        <div className="flex items-center justify-between gap-2 text-[10px]">
+        <div className="flex items-center justify-between gap-1.5 text-[9px] sm:gap-2 sm:text-[10px]">
           <span
-            className={`rounded-md px-2 py-0.5 font-bold uppercase tracking-wider ${
+            className={`truncate rounded px-1.5 py-0.5 font-bold uppercase tracking-wider sm:rounded-md sm:px-2 ${
               CATEGORY_BADGE_MAP[product.category] || 'text-slate-600 bg-slate-100'
             }`}
           >
             {product.categoryLabel || product.category}
           </span>
           {product.brand && (
-            <span className="truncate text-[11px] font-medium text-slate-400">
+            <span className="hidden truncate text-[11px] font-medium text-slate-400 sm:inline">
               {product.brand}
             </span>
           )}
         </div>
 
-        {/* Title (consistent 2-line slot so all cards align horizontally) */}
+        {/* Title */}
         <Link
           to={`/products/${product.id}`}
-          className="mt-2.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900 transition-colors hover:text-brand-600"
+          title={product.name}
+          className="mt-1.5 truncate text-xs font-semibold leading-snug text-slate-900 transition-colors hover:text-blue-600 sm:text-sm"
         >
           {product.name}
         </Link>
 
         {product.subcategory && (
-          <p className="mt-0.5 truncate text-[11px] text-slate-400">
+          <p className="mt-0.5 hidden truncate text-[11px] text-slate-400 sm:block">
             {product.subcategory}
           </p>
         )}
 
         {/* Bottom Price + Full-Width Add to Cart */}
-        <div className="mt-auto space-y-2.5 pt-2.5">
-          <div className="flex items-baseline gap-2 border-t border-slate-100 pt-3">
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+        <div className="mt-auto space-y-2 pt-2">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-t border-slate-100 pt-2 sm:gap-x-2">
+            <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">
               {formatINR(price)}
             </span>
             {mrp > price && (
-              <span className="text-xs font-medium text-slate-400 line-through">
+              <span className="text-[10px] font-medium text-slate-400 line-through sm:text-xs">
                 {formatINR(mrp)}
               </span>
             )}
             {discount > 0 && (
-              <span className="ml-auto text-[11px] font-bold text-emerald-600">
+              <span className="ml-auto hidden text-[11px] font-bold text-emerald-600 sm:inline">
                 Save {formatINR(mrp - price)}
               </span>
             )}

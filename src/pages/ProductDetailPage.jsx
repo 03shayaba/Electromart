@@ -370,7 +370,7 @@ export default function ProductDetailPage() {
           <h2 className="mb-6 text-2xl font-extrabold text-slate-900">
             More in {product.categoryLabel}
           </h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -385,7 +385,7 @@ export default function ProductDetailPage() {
             <Clock className="h-5 w-5 text-slate-500" />
             Recently Viewed
           </h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {recentlyViewedItems.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

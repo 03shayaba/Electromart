@@ -11,18 +11,36 @@ const NETWORK_PILLARS = [
     icon: Handshake,
     title: 'Connect & Partner',
     desc: 'Entrepreneurs from different regions join the BHOOMIMART network to represent trusted home brands.',
+    tag: 'Regional Network',
+    accentBar: 'from-blue-500 to-indigo-600',
+    iconGrad: 'from-blue-500 to-indigo-600',
+    numTint: 'text-blue-100',
+    tagStyle: 'bg-blue-50 text-blue-700 ring-blue-100',
+    hoverBorder: 'hover:border-blue-200',
   },
   {
     step: '02',
     icon: Store,
     title: 'Sell Quality Products',
     desc: 'Partners offer curated Electronics, Electrical essentials, and Furniture directly to customers.',
+    tag: '3 Core Categories',
+    accentBar: 'from-amber-400 to-orange-500',
+    iconGrad: 'from-amber-400 to-orange-500',
+    numTint: 'text-amber-100',
+    tagStyle: 'bg-amber-50 text-amber-700 ring-amber-100',
+    hoverBorder: 'hover:border-amber-200',
   },
   {
     step: '03',
     icon: TrendingUp,
     title: 'Grow Together',
     desc: 'Everyone builds their own thriving business backed by reliable supply and dedicated support.',
+    tag: 'Dedicated Support',
+    accentBar: 'from-emerald-500 to-teal-600',
+    iconGrad: 'from-emerald-500 to-teal-600',
+    numTint: 'text-emerald-100',
+    tagStyle: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+    hoverBorder: 'hover:border-emerald-200',
   },
 ];
 
@@ -56,11 +74,11 @@ export default function TeamPage() {
   const activeCount = members.filter((m) => m.isActive !== false).length;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:space-y-12 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <Breadcrumb items={[{ label: 'Our Team' }]} />
 
       {/* 1. Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-navy-900 to-slate-800 px-6 py-14 text-center text-white shadow-lg sm:px-12 sm:py-20">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-navy-900 to-slate-800 px-5 py-10 text-center text-white shadow-lg sm:px-12 sm:py-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_circle_at_50%_0%,rgba(255,255,255,0.08),transparent_65%)]"
@@ -70,7 +88,7 @@ export default function TeamPage() {
             <Globe2 className="h-3.5 w-3.5" />
             Our Partner Network
           </span>
-          <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:mt-5 sm:text-5xl">
             Our Team &amp; Business Partners
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -102,30 +120,64 @@ export default function TeamPage() {
       {/* 3. How Our Partner Network Works */}
       <section className="space-y-8 border-y border-slate-200/80 py-12">
         <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <span className="inline-flex items-center rounded-full bg-slate-100 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             How It Works
-          </p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          </span>
+          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             One Brand, Many Growing Businesses
           </h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
+            Three simple steps that connect local partners with dependable home essentials.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="relative grid grid-cols-1 gap-6 md:grid-cols-3">
+          {/* Subtle connecting journey line on desktop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-16 top-1/2 hidden h-px border-t-2 border-dashed border-slate-200 md:block"
+          />
+
           {NETWORK_PILLARS.map((item) => (
             <div
               key={item.step}
-              className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm"
+              className={`relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-7 shadow-sm transition-shadow hover:shadow-lg ${item.hoverBorder}`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-navy-900">
+              {/* Top Color Accent Bar */}
+              <div
+                className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${item.accentBar}`}
+              />
+
+              {/* Icon + Watermark Step Number */}
+              <div className="flex items-start justify-between">
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.iconGrad} text-white shadow-md`}
+                >
                   <item.icon className="h-5 w-5" />
                 </div>
-                <span className="text-xs font-extrabold tracking-widest text-slate-300">
+                <span
+                  className={`select-none text-4xl font-black leading-none tracking-tight ${item.numTint}`}
+                >
                   {item.step}
                 </span>
               </div>
-              <h3 className="mt-5 text-base font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+
+              {/* Title + Description */}
+              <h3 className="mt-5 text-lg font-extrabold tracking-tight text-slate-900">
+                {item.title}
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                {item.desc}
+              </p>
+
+              {/* Bottom Highlight Pill */}
+              <div className="mt-5 pt-4 border-t border-slate-100">
+                <span
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold ring-1 ${item.tagStyle}`}
+                >
+                  Step {item.step} · {item.tag}
+                </span>
+              </div>
             </div>
           ))}
         </div>

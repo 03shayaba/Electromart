@@ -1,10 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { getCategoryFallback } from '../services/mockData';
-import TiltCard3D from './TiltCard3D';
-
-const CATEGORY_SLIDE_INTERVAL_MS = 2500;
 
 function formatCategoryTitle(name = '') {
   return String(name)
@@ -13,76 +9,34 @@ function formatCategoryTitle(name = '') {
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
-export default function CategoryCard({ category, images = [], productCount }) {
-  const slideImages = useMemo(() => {
-    const unique = [...new Set([category.image, ...images].filter(Boolean))];
-    return unique.length > 0 ? unique : [getCategoryFallback(category.slug)];
-  }, [category.image, category.slug, images]);
-
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    if (slideImages.length <= 1) return;
-
-    const tick = () => {
-      if (!document.hidden) {
-        setActiveIndex((prev) => (prev + 1) % slideImages.length);
-      }
-    };
-
-    const timer = setInterval(tick, CATEGORY_SLIDE_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [slideImages.length]);
-
-  const safeIndex = activeIndex >= slideImages.length ? 0 : activeIndex;
+export default function CategoryCard({ category, productCount }) {
   const displayName = formatCategoryTitle(category.name);
+  const imgSrc = category.image || getCategoryFallback(category.slug);
 
   return (
     <Link
       to={`/products?category=${category.slug}`}
-      className="group block focus:outline-none"
+      className="group flex shrink-0 flex-col items-center text-center focus:outline-none"
       aria-label={`Browse ${displayName}`}
     >
-      <TiltCard3D className="rounded-3xl">
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-          {slideImages.map((src, idx) => (
-            <img
-              key={`${category.slug}-${src}`}
-              src={src}
-              alt={displayName}
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = getCategoryFallback(category.slug);
-              }}
-              className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105 ${
-                idx === safeIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
-              }`}
-            />
-          ))}
+      {/* Circular Image — Zero Text Overlay */}
+      <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-md ring-1 ring-slate-200/80 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg group-hover:ring-slate-400 sm:h-32 sm:w-32 lg:h-36 lg:w-36">
+        <img
+          src={imgSrc}
+          alt={displayName}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = getCategoryFallback(category.slug);
+          }}
+          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-110"
+        />
+      </div>
 
-          {/* Smooth bottom scrim for sharp readable typography */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent" />
-
-          {/* Bottom Overlay: Title + Count + Arrow Circle */}
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
-            <div className="min-w-0 text-white">
-              <h3 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">
-                {displayName}
-              </h3>
-              {typeof productCount === 'number' && (
-                <p className="mt-0.5 text-xs font-medium text-slate-200">
-                  {productCount} {productCount === 1 ? 'Product' : 'Products'}
-                </p>
-              )}
-            </div>
-
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-900 shadow-md transition-transform duration-300 group-hover:translate-x-1">
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </div>
-        </div>
-      </TiltCard3D>
+      {/* Category Name Strictly Below Image */}
+      <h3 className="mt-3.5 text-sm font-bold tracking-tight text-slate-900 transition-colors group-hover:text-brand-600 sm:text-base">
+        {displayName}
+      </h3>
     </Link>
   );
 }
